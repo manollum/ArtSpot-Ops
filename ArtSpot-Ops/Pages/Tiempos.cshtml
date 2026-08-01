@@ -1,0 +1,71 @@
+@page
+@model ArtSpot_Ops.Pages.TiemposModel
+@{
+    ViewData["Title"] = "Tiempos de función";
+    ViewData["ActivePage"] = "Tiempos";
+}
+
+<section class="function-banner compact">
+    <div>
+        <span class="eyebrow">TIEMPOS DE FUNCIÓN</span>
+        <h1>Tiempos operativos</h1>
+        <p><span>📅</span> <span id="timesDate">@Model.SelectedDate.ToString("dd/MM/yyyy")</span> <span class="dot">·</span> <span id="timesRoom">UTC−03:00</span></p>
+        <form method="get" class="date-selector">
+            <label for="timesSelectedDate">Fecha</label>
+            <input id="timesSelectedDate" name="fecha" type="date" min="@Model.Today.ToString("yyyy-MM-dd")" value="@Model.SelectedDate.ToString("yyyy-MM-dd")" />
+        </form>
+    </div>
+    <label id="timeFunctionSelector" class="function-selector">
+        <span>Horario</span>
+        <select id="timeFunctionSelect">
+            <option value="11:00">1.ª función · 11:00</option>
+            <option value="14:30">2.ª función · 14:30</option>
+        </select>
+    </label>
+    <p id="timesNoFunctionsMessage" class="no-functions-message is-hidden" role="status">No se registran funciones para este día.</p>
+</section>
+
+<section class="times-page">
+    <label class="time-zone-selector" for="timeZoneSelect">
+        <span>País / zona horaria</span>
+        <select id="timeZoneSelect">
+            <option value="argentina">Argentina</option>
+            <option value="chile">Chile</option>
+            <option value="costa-rica">Costa Rica</option>
+        </select>
+    </label>
+    <div class="timing-mode" role="group" aria-label="Tipo de ubicación">
+        <button type="button" class="timing-mode__button is-active" data-timing-mode="theater" aria-pressed="true">En teatro</button>
+        <button type="button" class="timing-mode__button" data-timing-mode="school" aria-pressed="false">En colegio</button>
+    </div>
+    <div class="current-time">
+        <span id="currentZoneLabel">Hora actual en Argentina</span>
+        <strong id="currentClock">--:--:--</strong>
+    </div>
+    <div class="countdown-list">
+        <article id="soundCountdown" class="countdown-card" data-offset="45">
+            <div class="countdown-icon">♫</div>
+            <div><span>Prueba de sonido</span><small id="soundTime">10:15</small></div>
+            <div class="countdown-value"><small>FALTAN</small><strong>--:--</strong></div>
+        </article>
+        <article id="doorsCountdown" class="countdown-card is-next" data-offset="30">
+            <div class="countdown-icon">↗</div>
+            <div><span>Dar sala</span><small id="doorsTime">10:30</small></div>
+            <div class="countdown-value"><small>FALTAN</small><strong>--:--</strong></div>
+        </article>
+        <article class="countdown-card" data-offset="0">
+            <div class="countdown-icon">★</div>
+            <div><span>Comienzo de función</span><small id="showTime">11:00</small></div>
+            <div class="countdown-value"><small>FALTAN</small><strong>--:--</strong></div>
+        </article>
+    </div>
+    <p id="timezoneNote" class="timezone-note">Los tiempos se calculan automáticamente con la hora de Argentina.</p>
+    <p class="prototype-note">@Model.IntegrationMessage</p>
+</section>
+
+@if (Model.TimesDataJson is not null)
+{
+    <script>
+        window.artSpotTimesData = @Html.Raw(Model.TimesDataJson);
+    </script>
+}

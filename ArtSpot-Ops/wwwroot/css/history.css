@@ -1,0 +1,110 @@
+html[data-theme="dark"] .history-day {
+  background: var(--white);
+}
+
+html[data-theme="dark"] .history-header {
+  background: #102f46;
+}
+
+.function-banner.has-overflow-menu::after {
+  display: none;
+}
+
+.overflow-menu summary {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.function-banner .eyebrow {
+  font-size: 12px;
+}
+
+.function-banner h1 {
+  font-size: 27px;
+}
+
+.function-banner p {
+  font-size: 15px;
+}
+
+.function-banner .date-selector label,
+.function-banner .function-selector > span {
+  font-size: 12px;
+}
+
+.function-banner .function-selector select {
+  font-size: 16px;
+}
+
+.confirmed-warning {
+  margin: -4px 0 15px;
+  padding: 12px 14px;
+  border: 1px solid #e8a13a;
+  border-radius: 10px;
+  background: #fff4df;
+  color: #754608;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+html[data-theme="dark"] .confirmed-warning {
+  border-color: #bb7925;
+  background: #3b2a12;
+  color: #ffd590;
+}
+
+.time-zone-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-width: 430px;
+  margin: 20px auto 0;
+}
+
+.time-zone-selector span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.time-zone-selector select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+}
+
+.time-zone-selector + .timing-mode {
+  margin-top: 12px;
+}
+
+@media (max-width: 700px) {
+  .function-banner h1 {
+    font-size: 23px;
+  }
+
+  .app-shell.pinch-zooming,
+  .app-shell.pinch-returning {
+    position: relative;
+    z-index: 25;
+    transform: scale(var(--pinch-scale, 1));
+    transform-origin: var(--pinch-origin-x, 50%) var(--pinch-origin-y, 50%);
+    will-change: transform;
+  }
+
+  .app-shell.pinch-zooming {
+    transition: none;
+  }
+
+  .app-shell.pinch-returning {
+    transition: transform 200ms ease-out;
+  }
+}

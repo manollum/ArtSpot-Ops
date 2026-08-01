@@ -1,0 +1,134 @@
+@page
+@model ArtSpot_Ops.Pages.UsuariosModel
+@{
+    ViewData["Title"] = "Usuarios";
+    ViewData["ActivePage"] = "Usuarios";
+}
+
+<link rel="stylesheet" href="~/css/users.css" asp-append-version="true" />
+
+<section class="users-page">
+    <div class="section-heading users-heading">
+        <div>
+            <span class="step-number">♙</span>
+            <div>
+                <h1>Usuarios</h1>
+                <p>Administrá quién puede acceder a ArtSpot Ops</p>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.SuccessMessage is not null)
+    {
+        <div class="users-message">@Model.SuccessMessage</div>
+    }
+
+    <details class="card create-user-card" open>
+        <summary>Agregar usuario</summary>
+        <form method="post" asp-page-handler="Create">
+            <div asp-validation-summary="ModelOnly" class="validation-message"></div>
+            <label class="field">
+                <span>Nombre</span>
+                <input asp-for="NewUser.Nombre" autocomplete="name" placeholder="Nombre y apellido" />
+                <span asp-validation-for="NewUser.Nombre" class="validation-message"></span>
+            </label>
+            <label class="field">
+                <span>Email</span>
+                <input asp-for="NewUser.Email" autocomplete="email" placeholder="nombre@empresa.com" />
+                <span asp-validation-for="NewUser.Email" class="validation-message"></span>
+            </label>
+            <label class="field">
+                <span>Contraseña temporal</span>
+                <input asp-for="NewUser.Password" autocomplete="new-password" placeholder="Mínimo 8 caracteres" />
+                <span asp-validation-for="NewUser.Password" class="validation-message"></span>
+            </label>
+            <label class="users-check">
+                <input asp-for="NewUser.EsAdministrador" />
+                <span>También será administrador</span>
+            </label>
+            <button type="submit" class="primary-button">Crear usuario</button>
+        </form>
+    </details>
+
+    <div class="users-list">
+        @foreach (var user in Model.Usuarios)
+        {
+            var isCurrent = user.Id == Model.CurrentUserId;
+            <article class="card user-card @(!user.Activo ? "is-inactive" : "")">
+                <div class="user-main">
+                    <div class="user-avatar">@user.Nombre.Trim().Substring(0, 1).ToUpperInvariant()</div>
+                    <div>
+                        <div class="user-name">
+                            @user.Nombre
+                            @if (isCurrent)
+                            {
+                                <small>Vos</small>
+                            }
+                        </div>
+                        <div class="user-email">@user.Email</div>
+                    </div>
+                </div>
+                <div class="user-badges">
+                    <span class="user-status @(user.Activo ? "active" : "inactive")">
+                        @(user.Activo ? "Activo" : "Inactivo")
+                    </span>
+                    <span class="user-role">@(user.EsAdministrador ? "Administrador" : "Encargado")</span>
+                </div>
+                <div class="user-meta">
+                    Último acceso:
+                    @(user.UltimoAccesoAt?.ToOffset(TimeSpan.FromHours(-3)).ToString("dd/MM/yyyy HH:mm") ?? "Nunca")
+                </div>
+                <div class="user-actions">
+                    <form method="post" asp-page-handler="ToggleActive">
+                        <input type="hidden" name="id" value="@user.Id" />
+                        <button type="submit" disabled="@isCurrent">
+                            @(user.Activo ? "Desactivar" : "Activar")
+                        </button>
+                    </form>
+                    <form method="post" asp-page-handler="ToggleAdmin">
+                        <input type="hidden" name="id" value="@user.Id" />
+                        <button type="submit" disabled="@isCurrent">
+                            @(user.EsAdministrador ? "Quitar admin" : "Hacer admin")
+                        </button>
+                    </form>
+                    <button type="button" class="reset-button"
+                            data-reset-id="@user.Id" data-reset-name="@user.Nombre">
+                        Nueva contraseña
+                    </button>
+                </div>
+            </article>
+        }
+    </div>
+</section>
+
+<dialog id="resetPasswordDialog" class="reset-dialog">
+    <form method="post" asp-page-handler="ResetPassword">
+        <button type="button" class="dialog-close" aria-label="Cerrar">×</button>
+        <h2>Nueva contraseña</h2>
+        <p id="resetPasswordText"></p>
+        <input asp-for="ResetPassword.Id" type="hidden" />
+        <label class="field">
+            <span>Contraseña temporal</span>
+            <input asp-for="ResetPassword.Password" autocomplete="new-password"
+                   minlength="8" required placeholder="Mínimo 8 caracteres" />
+        </label>
+        <button type="submit" class="primary-button">Guardar contraseña</button>
+    </form>
+</dialog>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const dialog = document.getElementById("resetPasswordDialog");
+        document.querySelectorAll("[data-reset-id]").forEach(button => {
+            button.addEventListener("click", () => {
+                document.getElementById("ResetPassword_Id").value = button.dataset.resetId;
+                document.getElementById("ResetPassword_Password").value = "";
+                document.getElementById("resetPasswordText").textContent =
+                    `Definí una contraseña temporal para ${button.dataset.resetName}.`;
+                dialog.showModal();
+            });
+        });
+        dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
+    </script>
+}

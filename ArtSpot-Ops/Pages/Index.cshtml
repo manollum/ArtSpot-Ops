@@ -1,0 +1,209 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Cobros";
+    ViewData["ActivePage"] = "Inicio";
+}
+
+<section class="function-banner has-overflow-menu">
+    <details class="overflow-menu" data-no-swipe>
+        <summary aria-label="Más opciones" title="Más opciones">•••</summary>
+        <div class="overflow-menu__panel">
+            <a asp-page="/HistorialCobros">Ver cobros anteriores</a>
+        </div>
+    </details>
+    <div>
+        <span class="eyebrow">FUNCIÓN ACTIVA</span>
+        <h1 id="showTitle">Vikings</h1>
+        <p><span>📅</span> <span id="functionDate">Sábado 25 de julio</span></p>
+        <form method="get" class="date-selector">
+            <label for="selectedDate">Fecha</label>
+            <input id="selectedDate" name="fecha" type="date" min="@Model.Today.ToString("yyyy-MM-dd")" value="@Model.SelectedDate.ToString("yyyy-MM-dd")" />
+        </form>
+    </div>
+    <label id="functionSelectorField" class="function-selector">
+        <span>Horario</span>
+        <select id="functionSelect" aria-label="Seleccionar función">
+            <option value="1">1.ª función · 11:00</option>
+            <option value="2">2.ª función · 14:30</option>
+        </select>
+    </label>
+    <p id="noFunctionsMessage" class="no-functions-message is-hidden" role="status">No se registran funciones para este día.</p>
+</section>
+
+<section class="content-grid">
+    <div>
+        <div class="section-heading">
+            <div>
+                <span class="step-number">1</span>
+                <div><h2>Registrar colegio</h2><p>Completá la asistencia real</p></div>
+            </div>
+        </div>
+
+        <form id="schoolForm" class="card form-card">
+            @Html.AntiForgeryToken()
+            <label class="field field-full">
+                <span>Colegio previsto</span>
+                <select id="schoolSelect" required>
+                    <option value="">Seleccionar colegio…</option>
+                </select>
+            </label>
+            <div id="alreadyConfirmedWarning" class="confirmed-warning is-hidden" role="alert"></div>
+
+            <div id="unexpectedField" class="field field-full is-hidden">
+                <label for="customSchool">Nombre del colegio</label>
+                <input id="customSchool" type="text" placeholder="Ej. Instituto San Martín" autocomplete="organization" />
+                <div id="customTicketField" class="field is-hidden" style="margin-top:10px">
+                    <label for="customTicket">Valor del ticket</label>
+                    <input id="customTicket" type="number" inputmode="decimal" min="0" step="0.01" placeholder="$ 0" />
+                </div>
+            </div>
+
+            <div id="schoolInfo" class="school-info is-hidden" aria-live="polite">
+                <div><span>Ticket</span><strong id="ticketValue">—</strong></div>
+                <div class="payment-info">
+                    <span>Forma de pago <small>detectada automáticamente · podés modificarla</small></span>
+                    <div class="payment-options">
+                        <label><input id="paysCash" type="checkbox" /> Efectivo</label>
+                        <label><input id="paysTransfer" type="checkbox" /> Transferencia</label>
+                    </div>
+                </div>
+                <label class="field field-full ticket-notes">
+                    <span>Información del colegio <small>información proveniente de ArtSpot</small></span>
+                    <textarea id="ticketOfficeNotes" rows="3" readonly aria-readonly="true" placeholder="Sin observaciones"></textarea>
+                </label>
+                <label id="specialInstructionsField" class="field field-full ticket-notes is-hidden">
+                    <span>Indicaciones especiales <small>vinculadas a este colegio</small></span>
+                    <textarea id="specialInstructionsText" rows="3" readonly aria-readonly="true"></textarea>
+                </label>
+                <label id="theaterInformationField" class="field field-full ticket-notes is-hidden">
+                    <span>Información del teatro <small>información proveniente de ArtSpot</small></span>
+                    <textarea id="theaterInformationText" rows="3" readonly aria-readonly="true"></textarea>
+                </label>
+            </div>
+
+            <div class="form-row">
+                <label class="field">
+                    <span>Alumnos presentes</span>
+                    <input id="actualStudents" type="number" inputmode="numeric" min="0" placeholder="0" required />
+                </label>
+                <label class="field">
+                    <span>Alumnos esperados</span>
+                    <input id="expectedStudents" type="number" value="0" readonly aria-readonly="true" />
+                </label>
+            </div>
+
+            <div class="charge-preview">
+                <span>Total a cobrar</span>
+                <strong id="chargePreview">$ 0</strong>
+            </div>
+
+            <button class="primary-button" type="submit"><span>＋</span> Guardar colegio</button>
+        </form>
+    </div>
+
+    <div>
+        <div class="section-heading">
+            <div>
+                <span class="step-number">2</span>
+                <div><h2>Colegios cargados</h2><p id="recordCount">0 registrados</p></div>
+            </div>
+        </div>
+
+        <div id="emptyState" class="card empty-state">
+            <span>✓</span>
+            <h3>Todo listo para empezar</h3>
+            <p>Los colegios guardados aparecerán acá.</p>
+        </div>
+        <div id="recordsList" class="records-list"></div>
+    </div>
+</section>
+
+<section class="totals-section">
+    <div class="summary-group function-summary-group">
+        <div class="totals-title">
+            <span>Resumen · <strong id="functionSummaryName">1.ª función</strong></span>
+            <small>Se actualiza automáticamente</small>
+        </div>
+        <div class="totals-grid">
+            <div class="total-card"><span>Alumnos</span><strong id="totalStudents">0</strong><small>presentes</small></div>
+            <div class="total-card"><span>Esperados</span><strong id="totalExpected">0</strong><small>según sistema</small></div>
+            <div class="total-card highlighted"><span>Tickets</span><strong id="totalPeople">0</strong><small>alumnos presentes</small></div>
+            <div class="total-card money"><span>Efectivo en caja</span><strong id="totalAmount">$ 0</strong><small>transferencias excluidas</small></div>
+        </div>
+    </div>
+    <div class="summary-group daily-summary-group">
+        <div class="totals-title">
+            <span>Resumen del día</span>
+            <small>Todas las funciones</small>
+        </div>
+        <div class="daily-cash-total daily-seats-total">
+            <div>
+                <span>Tickets del día</span>
+                <small>Alumnos efectivamente presentes</small>
+            </div>
+            <strong id="dailySeatsTotal">0</strong>
+        </div>
+        <div class="daily-cash-total">
+            <div>
+                <span>Efectivo total del día</span>
+                <small>Transferencias excluidas</small>
+            </div>
+            <strong id="dailyCashTotal">$ 0</strong>
+        </div>
+    </div>
+</section>
+
+<section class="card artspot-send-card">
+    <div>
+        <strong>Datos listos para enviar</strong>
+        <small>Confirma y envía los tickets reales de la función seleccionada.</small>
+    </div>
+    <button id="sendToArtSpot" type="button" class="primary-button" disabled>
+        Enviar a ArtSpot
+    </button>
+</section>
+
+<dialog id="addStudentsDialog" class="add-dialog">
+    <form id="addStudentsForm" method="dialog">
+        <button type="button" id="closeAddDialog" class="dialog-close" aria-label="Cerrar">×</button>
+        <span class="dialog-icon">＋</span>
+        <h2>Sumar alumnos</h2>
+        <p>¿Cuántos alumnos desea sumar al <strong id="addSchoolName"></strong>?</p>
+        <label class="field">
+            <span>Cantidad de alumnos</span>
+            <input id="studentsToAdd" type="number" inputmode="numeric" min="1" step="1" placeholder="0" required />
+        </label>
+        <div class="dialog-actions">
+            <button type="button" id="cancelAddDialog" class="secondary-button">Cancelar</button>
+            <button type="submit" class="primary-button">＋ Sumar</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="cashAmountDialog" class="add-dialog">
+    <form id="cashAmountForm" method="dialog">
+        <button type="button" id="closeCashDialog" class="dialog-close" aria-label="Cerrar">×</button>
+        <span class="dialog-icon">$</span>
+        <h2>Pago combinado</h2>
+        <p>¿Qué monto se paga en efectivo?</p>
+        <label class="field">
+            <span>Monto en efectivo</span>
+            <input id="cashAmount" type="number" inputmode="numeric" min="0" step="1" placeholder="$ 0" required />
+        </label>
+        <small id="cashDialogTotal" class="dialog-help"></small>
+        <div class="dialog-actions">
+            <button type="button" id="cancelCashDialog" class="secondary-button">Cancelar</button>
+            <button type="submit" class="primary-button">Confirmar</button>
+        </div>
+    </form>
+</dialog>
+
+<div class="prototype-note">@Model.IntegrationMessage · Los registros operativos se guardan en ArtSpot Ops</div>
+
+@if (Model.ExternalDataJson is not null)
+{
+    <script>
+        window.artSpotPageData = @Html.Raw(Model.ExternalDataJson);
+    </script>
+}

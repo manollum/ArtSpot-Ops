@@ -1,0 +1,118 @@
+@page
+@model ArtSpot_Ops.Pages.ObservacionesModel
+@{
+    ViewData["Title"] = "Observaciones";
+    ViewData["ActivePage"] = "Observaciones";
+}
+
+<section class="observations-page">
+    <div class="section-heading observations-heading">
+        <div>
+            <span class="step-number">✎</span>
+            <div>
+                <h1>Observaciones del día</h1>
+                <p>Registro operativo para los encargados de función</p>
+            </div>
+        </div>
+    </div>
+
+    <form method="get" class="card observation-date-form">
+        <label class="field">
+            <span>Fecha del registro</span>
+            <input id="observationsDate"
+                   name="fecha"
+                   type="date"
+                   max="@Model.Today.ToString("yyyy-MM-dd")"
+                   value="@Model.SelectedDate.ToString("yyyy-MM-dd")" />
+        </label>
+    </form>
+
+    @if (Model.SuccessMessage is not null)
+    {
+        <div class="observation-success">@Model.SuccessMessage</div>
+    }
+
+    @if (Model.CanCreate || Model.Input.Id is > 0)
+    {
+    <form method="post" class="card observation-form">
+        <div asp-validation-summary="ModelOnly" class="validation-message"></div>
+        <input asp-for="Input.Id" type="hidden" />
+        <input asp-for="Input.Fecha" type="hidden" />
+        <p class="observation-author">Se registrará como <strong>@User.Identity?.Name</strong></p>
+        <label class="field">
+            <span>Observación</span>
+            <textarea asp-for="Input.Observacion" rows="5" maxlength="2000" placeholder="Escribí lo ocurrido durante la jornada…"></textarea>
+            <span asp-validation-for="Input.Observacion" class="validation-message"></span>
+        </label>
+        <button type="submit" class="primary-button">
+            @(Model.Input.Id is > 0 ? "Guardar cambios" : "Guardar observación")
+        </button>
+        @if (Model.Input.Id is > 0)
+        {
+            <a asp-page="/Observaciones"
+               asp-route-fecha="@Model.SelectedDate.ToString("yyyy-MM-dd")"
+               class="secondary-button observation-cancel">Cancelar edición</a>
+        }
+    </form>
+    }
+    else
+    {
+        <div class="card observation-readonly-note">
+            Esta fecha es únicamente de consulta. Las observaciones nuevas solo pueden registrarse en el día actual.
+        </div>
+    }
+
+    <div class="observations-log">
+        <div class="section-heading">
+            <div>
+                <span class="step-number">@Model.Entries.Count</span>
+                <div>
+                    <h2>Historial del día</h2>
+                    <p>@Model.SelectedDate.ToString("dd/MM/yyyy")</p>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Entries.Count == 0)
+        {
+            <div class="card empty-state">
+                <h3>Sin observaciones</h3>
+                <p>Todavía no se registraron novedades para esta fecha.</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var entry in Model.Entries)
+            {
+                <article class="card observation-entry">
+                    <div>
+                        <strong>@entry.NombreEncargado</strong>
+                        <time>@entry.CreadaAt.ToOffset(TimeSpan.FromHours(-3)).ToString("HH:mm")</time>
+                    </div>
+                    <p>@entry.Texto</p>
+                    <div class="observation-actions">
+                        <a asp-page="/Observaciones"
+                           asp-route-fecha="@Model.SelectedDate.ToString("yyyy-MM-dd")"
+                           asp-route-editId="@entry.Id">Editar</a>
+                        <form method="post"
+                              asp-page-handler="Eliminar"
+                              onsubmit="return confirm('¿Eliminar esta observación?');">
+                            <input type="hidden" name="id" value="@entry.Id" />
+                            <input type="hidden" name="fecha" value="@Model.SelectedDate.ToString("yyyy-MM-dd")" />
+                            <button type="submit">Eliminar</button>
+                        </form>
+                    </div>
+                </article>
+            }
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById("observationsDate").addEventListener("change", event => {
+            if (event.target.value) event.target.form.requestSubmit();
+        });
+    </script>
+}

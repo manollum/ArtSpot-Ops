@@ -1,0 +1,90 @@
+@page
+@model ArtSpot_Ops.Pages.LoginModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Ingresar";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#102a43" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ArtSpot-Ops" />
+    <link rel="icon" type="image/jpeg" href="~/images/artspot-logo.jpg" asp-append-version="true" />
+    <link rel="apple-touch-icon" href="~/images/artspot-logo.jpg" asp-append-version="true" />
+    <link rel="manifest" href="~/manifest.webmanifest" asp-append-version="true" />
+    <title>Ingresar · ArtSpot Ops</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/add-dialog.css" asp-append-version="true" />
+</head>
+<body class="login-body">
+    <main class="login-shell">
+        <section class="login-intro" aria-hidden="true">
+            <img class="login-intro-logo" src="~/images/artspot-logo.jpg" alt="" />
+            <span>OPERACIÓN EN VIVO</span>
+            <h2>Todo lo importante de la función, en un solo lugar.</h2>
+            <p>Colegios, tickets, tiempos y novedades operativas desde el celular.</p>
+            <div class="login-intro-status"><i></i> ArtSpot Ops</div>
+        </section>
+        <section class="card login-card">
+            <div class="login-brand">
+                <img class="login-brand-logo" src="~/images/artspot-logo.jpg" alt="ArtSpot Theatre" />
+                <div>
+                    <span>ArtSpot <strong>Ops</strong></span>
+                    <small>Gestión de funciones</small>
+                </div>
+            </div>
+            <div class="login-copy">
+                <span class="login-eyebrow">ACCESO INTERNO</span>
+                <h1>Bienvenido</h1>
+                <p>Ingresá para comenzar la jornada.</p>
+            </div>
+
+            <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
+                <div asp-validation-summary="ModelOnly" class="validation-message"></div>
+                <label class="field">
+                    <span>Email</span>
+                    <div class="login-input">
+                        <span aria-hidden="true">@@</span>
+                        <input asp-for="Input.Email" type="email" autocomplete="username" inputmode="email" placeholder="nombre@empresa.com" autofocus />
+                    </div>
+                    <span asp-validation-for="Input.Email" class="validation-message"></span>
+                </label>
+                <label class="field">
+                    <span>Contraseña</span>
+                    <div class="login-input password-input">
+                        <span aria-hidden="true">●</span>
+                        <input asp-for="Input.Password" autocomplete="current-password" placeholder="Tu contraseña" />
+                        <button id="togglePassword" type="button" aria-label="Mostrar contraseña">Ver</button>
+                    </div>
+                    <span asp-validation-for="Input.Password" class="validation-message"></span>
+                </label>
+                <button type="submit" class="primary-button login-submit">
+                    Ingresar <span aria-hidden="true">→</span>
+                </button>
+            </form>
+            <div class="login-session-note">
+                <span aria-hidden="true">✓</span>
+                <small>Tu sesión permanecerá iniciada durante 30 días.</small>
+            </div>
+        </section>
+    </main>
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const toggle = document.getElementById("togglePassword");
+        const password = document.getElementById("Input_Password");
+        toggle.addEventListener("click", () => {
+            const showing = password.type === "text";
+            password.type = showing ? "password" : "text";
+            toggle.textContent = showing ? "Ver" : "Ocultar";
+            toggle.setAttribute("aria-label", showing ? "Mostrar contraseña" : "Ocultar contraseña");
+        });
+    </script>
+</body>
+</html>

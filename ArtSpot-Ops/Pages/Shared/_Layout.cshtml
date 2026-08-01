@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#102a43" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ArtSpot-Ops" />
+    <link rel="icon" type="image/jpeg" href="~/images/artspot-logo.jpg" asp-append-version="true" />
+    <link rel="apple-touch-icon" href="~/images/artspot-logo.jpg" asp-append-version="true" />
+    <link rel="manifest" href="~/manifest.webmanifest" asp-append-version="true" />
+    <script>
+        (() => {
+            const savedTheme = localStorage.getItem("artspot-theme");
+            const theme = savedTheme ?? "dark";
+            document.documentElement.dataset.theme = theme;
+        })();
+    </script>
+    <title>@ViewData["Title"] · ArtSpot Ops</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/add-dialog.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/navigation.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/history.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="app-header">
+        <a class="brand" asp-page="/Index" aria-label="ArtSpot Ops, inicio">
+            <img class="app-brand-logo" src="~/images/artspot-logo.jpg" alt="" />
+            <span>ArtSpot <strong>Ops</strong></span>
+        </a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="header-actions">
+                <button id="themeToggle" type="button" class="theme-toggle" aria-label="Activar modo oscuro" aria-pressed="false">
+                    <span class="theme-toggle__icon" aria-hidden="true">☾</span>
+                    <span class="theme-toggle__text">Oscuro</span>
+                </button>
+                <form method="post" asp-page="/Login" asp-page-handler="Salir">
+                    <button type="submit" class="status-pill logout-button">
+                        <span></span> Salir
+                    </button>
+                </form>
+            </div>
+        }
+    </header>
+
+    <main class="app-shell">
+        @RenderBody()
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegación principal">
+        <a asp-page="/Index" class="bottom-nav__item @(ViewData["ActivePage"]?.ToString() == "Inicio" ? "is-active" : "")">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7.5h16v11H4zM7 7.5V5h10v2.5M7 12h4M16.5 12h.01" /></svg></span><span>Cobros</span>
+        </a>
+        <a asp-page="/Tiempos" class="bottom-nav__item @(ViewData["ActivePage"]?.ToString() == "Tiempos" ? "is-active" : "")">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2" /></svg></span><span>Tiempos</span>
+        </a>
+        <a asp-page="/Observaciones" class="bottom-nav__item @(ViewData["ActivePage"]?.ToString() == "Observaciones" ? "is-active" : "")">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4.5h10v4M5 4.5v15h14v-9M9 15l.5-3 7-7 2.5 2.5-7 7z" /></svg></span><span>Observaciones</span>
+        </a>
+        @if (User.IsInRole("Administrador"))
+        {
+            <a asp-page="/Usuarios" class="bottom-nav__item @(ViewData["ActivePage"]?.ToString() == "Usuarios" ? "is-active" : "")">
+                <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3.5 19c.4-4 2.2-6 5.5-6s5.1 2 5.5 6M14 14c3.6-.7 5.8 1 6.2 4" /></svg></span><span>Usuarios</span>
+            </a>
+        }
+    </nav>
+
+    <div id="toast" class="toast-message" role="status" aria-live="polite"></div>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

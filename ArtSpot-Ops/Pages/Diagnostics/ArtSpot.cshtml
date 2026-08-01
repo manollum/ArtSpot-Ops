@@ -1,0 +1,130 @@
+@page
+@model ArtSpot_Ops.Pages.Diagnostics.ArtSpotModel
+@{
+    ViewData["Title"] = "Diagnóstico ArtSpot";
+}
+
+<style>
+    .diagnostics { max-width: 980px; margin: 0 auto; }
+    .diagnostics h1 { font: 800 28px Manrope, sans-serif; color: var(--navy); }
+    .diagnostics h2 { font: 800 18px Manrope, sans-serif; margin-top: 0; }
+    .diag-card { padding: 20px; margin-bottom: 18px; overflow-x: auto; }
+    .diag-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .diag-status { padding: 10px; border-radius: 9px; background: #f1f5f7; font-size: 12px; }
+    .diag-status.ok { background: #edf8f1; color: #26734c; }
+    .diag-message { padding: 12px; border-radius: 10px; margin-bottom: 15px; }
+    .diag-message.ok { background: #edf8f1; color: #26734c; }
+    .diag-message.error { background: #fff0f1; color: #a52332; }
+    .diag-actions { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+    .diag-actions .field { min-width: 220px; }
+    .diag-actions button { width: auto; min-width: 180px; }
+    .diag-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .diag-table th, .diag-table td { text-align: left; padding: 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .diag-table th { color: var(--muted); }
+    .diag-code { font-family: Consolas, monospace; word-break: break-word; }
+    @@media(max-width:700px) {
+        .diag-grid { grid-template-columns: 1fr 1fr; }
+        .diagnostics h1 { font-size: 23px; }
+    }
+</style>
+
+<section class="diagnostics">
+    <span class="eyebrow" style="color:var(--blue)">SOLO DEVELOPMENT · SOLO LECTURA</span>
+    <h1>Diagnóstico de integración ArtSpot</h1>
+
+    @if (Model.SuccessMessage is not null)
+    {
+        <div class="diag-message ok">@Model.SuccessMessage</div>
+    }
+    @if (Model.ErrorMessage is not null)
+    {
+        <div class="diag-message error">@Model.ErrorMessage</div>
+    }
+
+    <section class="card diag-card">
+        <h2>Configuración</h2>
+        <div class="diag-grid">
+            <div class="diag-status @(Model.IntegrationEnabled ? "ok" : "")">Integración: @(Model.IntegrationEnabled ? "habilitada" : "deshabilitada")</div>
+            <div class="diag-status @(Model.HasBaseUrl ? "ok" : "")">URL: @(Model.HasBaseUrl ? "configurada" : "faltante")</div>
+            <div class="diag-status @(Model.HasUsername ? "ok" : "")">Usuario: @(Model.HasUsername ? "configurado" : "faltante")</div>
+            <div class="diag-status @(Model.HasPassword ? "ok" : "")">Contraseña: @(Model.HasPassword ? "configurada" : "faltante")</div>
+        </div>
+        <p class="prototype-note">Nunca se muestran credenciales, cookies ni tokens. Fecha local: @Model.TodayBuenosAires.ToString("dd/MM/yyyy").</p>
+    </section>
+
+    <section class="card diag-card">
+        <h2>Calendario</h2>
+        <form method="post" asp-page-handler="Sync">
+            <button type="submit" class="primary-button">Iniciar diagnóstico de calendario</button>
+        </form>
+        @if (Model.TotalEvents > 0 || Model.FutureEvents > 0)
+        {
+            <p><strong>@Model.TotalEvents</strong> eventos recibidos · <strong>@Model.FutureEvents</strong> desde hoy · mostrando hasta 20.</p>
+            <table class="diag-table">
+                <thead><tr><th>ID</th><th>Colegio</th><th>Fecha y hora</th><th>URL</th><th>Color</th></tr></thead>
+                <tbody>
+                @foreach (var item in Model.Events)
+                {
+                    <tr>
+                        <td>@item.Id</td>
+                        <td>@item.Title</td>
+                        <td>@item.StartRaw</td>
+                        <td class="diag-code">@item.Url</td>
+                        <td><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:@item.BackgroundColor"></span> @item.BackgroundColor</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </section>
+
+    <section class="card diag-card">
+        <h2>Detalle de una reserva</h2>
+        <form method="post" asp-page-handler="Detail" class="diag-actions">
+            <label class="field">
+                <span>ID externo</span>
+                <input asp-for="ReservationId" inputmode="numeric" pattern="[0-9]+" required />
+            </label>
+            <button type="submit" class="primary-button">Consultar detalle</button>
+        </form>
+
+        @if (Model.Detail is not null)
+        {
+            <h2 style="margin-top:24px">DTO interpretado</h2>
+            <table class="diag-table">
+                <tbody>
+                    <tr><th>ID</th><td>@Model.Detail.ExternalReservationId</td></tr>
+                    <tr><th>Colegio</th><td>@(Model.Detail.Colegio ?? "Pendiente de identificar")</td></tr>
+                    <tr><th>Sala</th><td>@(Model.Detail.Sala ?? "Pendiente de identificar")</td></tr>
+                    <tr><th>Capacidad máxima</th><td>@(Model.Detail.CapacidadMaxima?.ToString() ?? "Pendiente")</td></tr>
+                    <tr><th>Tickets esperados</th><td>@(Model.Detail.TicketsEsperados?.ToString() ?? "Pendiente")</td></tr>
+                    <tr><th>Precio ticket</th><td>@(Model.Detail.PrecioTicket?.ToString("N2") ?? "Pendiente")</td></tr>
+                    <tr><th>Total esperado</th><td>@(Model.Detail.TotalEsperado?.ToString("N2") ?? "Pendiente")</td></tr>
+                    <tr><th>Tickets especiales</th><td>@(Model.Detail.TicketsEspeciales?.ToString() ?? "Pendiente")</td></tr>
+                    <tr><th>Tickets reales</th><td>@(Model.Detail.TicketsReales?.ToString() ?? "Pendiente")</td></tr>
+                    <tr><th>Total real</th><td>@(Model.Detail.TotalReal?.ToString("N2") ?? "Pendiente")</td></tr>
+                    <tr><th>Hash HTML</th><td class="diag-code">@Model.Detail.RawHtmlHash</td></tr>
+                </tbody>
+            </table>
+
+            @if (Model.Detail.Warnings.Count > 0)
+            {
+                <h2 style="margin-top:24px">Advertencias</h2>
+                <ul>
+                    @foreach (var warning in Model.Detail.Warnings) { <li>@warning</li> }
+                </ul>
+            }
+
+            <h2 style="margin-top:24px">Campos detectados</h2>
+            <table class="diag-table">
+                <thead><tr><th>name / id</th><th>Valor escapado</th></tr></thead>
+                <tbody>
+                    @foreach (var field in Model.Detail.RawFields.OrderBy(field => field.Key))
+                    {
+                        <tr><td class="diag-code">@field.Key</td><td>@field.Value</td></tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+</section>

@@ -1,0 +1,63 @@
+@page
+@model ArtSpot_Ops.Pages.HistorialCobrosModel
+@{
+    ViewData["Title"] = "Cobros anteriores";
+    ViewData["ActivePage"] = "Inicio";
+}
+
+<section class="history-header">
+    <a asp-page="/Index" class="history-back" aria-label="Volver a Cobros">←</a>
+    <div>
+        <span class="eyebrow">HISTORIAL</span>
+        <h1>Cobros anteriores</h1>
+        <p>Consulta de funciones ya realizadas</p>
+    </div>
+</section>
+
+@if (Model.Days.Count == 0)
+{
+    <section class="card empty-state history-empty">
+        <span>▦</span>
+        <h3>Todavía no hay cobros anteriores</h3>
+        <p>Los días cerrados aparecerán automáticamente en esta pantalla.</p>
+    </section>
+}
+else
+{
+    <div class="history-days">
+        @foreach (var day in Model.Days)
+        {
+            <section class="card history-day">
+                <header class="history-day__header">
+                    <div>
+                        <span>@day.Date.ToString("dddd", new System.Globalization.CultureInfo("es-AR"))</span>
+                        <h2>@day.Date.ToString("dd/MM/yyyy")</h2>
+                    </div>
+                    <div class="history-day__cash">
+                        <small>Efectivo del día</small>
+                        <strong>@day.Cash.ToString("C0", new System.Globalization.CultureInfo("es-AR"))</strong>
+                    </div>
+                </header>
+                <div class="history-day__totals">
+                    <span><strong>@day.Students</strong> tickets</span>
+                    <span><strong>@day.Total.ToString("C0", new System.Globalization.CultureInfo("es-AR"))</strong> total</span>
+                </div>
+                <div class="history-records">
+                    @foreach (var record in day.Records)
+                    {
+                        <article class="history-record">
+                            <div>
+                                <h3>@record.School</h3>
+                                <small>@record.Time.ToString("HH:mm") · @record.Students tickets</small>
+                            </div>
+                            <div>
+                                <strong>@record.Total.ToString("C0", new System.Globalization.CultureInfo("es-AR"))</strong>
+                                <small>Efectivo: @record.Cash.ToString("C0", new System.Globalization.CultureInfo("es-AR"))</small>
+                            </div>
+                        </article>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+}

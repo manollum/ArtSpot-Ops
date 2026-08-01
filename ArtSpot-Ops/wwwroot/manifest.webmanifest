@@ -1,0 +1,18 @@
+{
+  "name": "ArtSpot-Ops",
+  "short_name": "ArtSpot-Ops",
+  "description": "Gestión operativa de funciones de ArtSpot Theatre.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#102a43",
+  "theme_color": "#102a43",
+  "icons": [
+    {
+      "src": "/images/artspot-logo.jpg",
+      "sizes": "447x447",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
