@@ -20,11 +20,14 @@ public sealed class IndexModel(
     public DateOnly Today { get; private set; }
     public string? ExternalDataJson { get; private set; }
     public string? IntegrationMessage { get; private set; }
+    public bool SyncRequested { get; private set; }
+    public bool SyncSucceeded { get; private set; }
     public bool UsingExternalData => ExternalDataJson is not null;
 
-    public async Task OnGetAsync(DateOnly? fecha, CancellationToken cancellationToken)
+    public async Task OnGetAsync(DateOnly? fecha, bool sincronizar, CancellationToken cancellationToken)
     {
         var today = clock.GetLocalDate();
+        SyncRequested = sincronizar;
         Today = today;
         SelectedDate = fecha is not null && fecha.Value >= today ? fecha.Value : today;
 
@@ -36,7 +39,10 @@ public sealed class IndexModel(
 
         try
         {
-            var functions = await syncService.GetFunctionsForDateAsync(SelectedDate, cancellationToken);
+            var functions = sincronizar
+                ? await syncService.RefreshFunctionsForDateAsync(SelectedDate, cancellationToken)
+                : await syncService.GetFunctionsForDateAsync(SelectedDate, cancellationToken);
+            SyncSucceeded = sincronizar;
             var payload = new
             {
                 source = "ArtSpot",
@@ -68,6 +74,8 @@ public sealed class IndexModel(
             ExternalDataJson = JsonSerializer.Serialize(payload);
             IntegrationMessage = functions.Count == 0
                 ? "No se registran funciones para este día."
+                : sincronizar
+                    ? $"Sincronización completa: {functions.Count} función(es) actualizada(s) desde ArtSpot."
                 : syncService.LastResultWasPersistentCache
                     ? $"Mostrando los últimos datos disponibles ({functions.Count} función(es)). Actualizando ArtSpot en segundo plano."
                     : $"Datos de ArtSpot sincronizados: {functions.Count} función(es).";

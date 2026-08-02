@@ -13,6 +13,7 @@
         <form method="get" class="date-selector">
             <label for="timesSelectedDate">Fecha</label>
             <input id="timesSelectedDate" name="fecha" type="date" min="@Model.Today.ToString("yyyy-MM-dd")" value="@Model.SelectedDate.ToString("yyyy-MM-dd")" />
+            <button type="submit" name="sincronizar" value="true" class="sync-button">↻ Sincronizar</button>
         </form>
     </div>
     <label id="timeFunctionSelector" class="function-selector">
@@ -25,6 +26,17 @@
     <p id="timesNoFunctionsMessage" class="no-functions-message is-hidden" role="status">No se registran funciones para este día.</p>
 </section>
 
+@if (Model.SyncRequested)
+{
+    <div class="sync-result @(Model.SyncSucceeded ? "sync-result--success" : "sync-result--error")" role="alert">
+        <span class="sync-result__icon">@(Model.SyncSucceeded ? "✓" : "!")</span>
+        <div>
+            <strong>@(Model.SyncSucceeded ? "Datos sincronizados correctamente" : "No se pudo sincronizar")</strong>
+            <p>@(Model.SyncSucceeded ? "Los horarios fueron actualizados desde ArtSpot." : "No se actualizaron los horarios. Intentá nuevamente.")</p>
+        </div>
+    </div>
+}
+
 <section class="times-page">
     <label class="time-zone-selector" for="timeZoneSelect">
         <span>País / zona horaria</span>
@@ -32,6 +44,9 @@
             <option value="argentina">Argentina</option>
             <option value="chile">Chile</option>
             <option value="costa-rica">Costa Rica</option>
+            <option value="uruguay">Uruguay</option>
+            <option value="taiwan">Taiwán</option>
+            <option value="turquia">Turquía</option>
         </select>
     </label>
     <div class="timing-mode" role="group" aria-label="Tipo de ubicación">

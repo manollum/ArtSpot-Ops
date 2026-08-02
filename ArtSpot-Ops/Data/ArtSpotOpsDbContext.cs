@@ -71,6 +71,7 @@ public sealed class ArtSpotOpsDbContext(DbContextOptions<ArtSpotOpsDbContext> op
             entity.ToTable("ObservacionDiaria");
             entity.Property(item => item.Fecha).HasColumnType("date");
             entity.HasIndex(item => new { item.Fecha, item.CreadaAt });
+            entity.HasIndex(item => item.AutorUsuarioId);
         });
 
         modelBuilder.Entity<UsuarioApp>(entity =>

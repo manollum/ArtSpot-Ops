@@ -15,10 +15,13 @@ public sealed class TiemposModel(
     public DateOnly Today { get; private set; }
     public string? TimesDataJson { get; private set; }
     public string? IntegrationMessage { get; private set; }
+    public bool SyncRequested { get; private set; }
+    public bool SyncSucceeded { get; private set; }
 
-    public async Task OnGetAsync(DateOnly? fecha, CancellationToken cancellationToken)
+    public async Task OnGetAsync(DateOnly? fecha, bool sincronizar, CancellationToken cancellationToken)
     {
         var today = clock.GetLocalDate();
+        SyncRequested = sincronizar;
         Today = today;
         SelectedDate = fecha is not null && fecha.Value >= today ? fecha.Value : today;
 
@@ -40,7 +43,10 @@ public sealed class TiemposModel(
 
         try
         {
-            var functions = await syncService.GetFunctionsForDateAsync(SelectedDate, cancellationToken);
+            var functions = sincronizar
+                ? await syncService.RefreshFunctionsForDateAsync(SelectedDate, cancellationToken)
+                : await syncService.GetFunctionsForDateAsync(SelectedDate, cancellationToken);
+            SyncSucceeded = sincronizar;
             TimesDataJson = JsonSerializer.Serialize(new
             {
                 date = SelectedDate.ToString("yyyy-MM-dd"),
@@ -54,7 +60,9 @@ public sealed class TiemposModel(
                 })
             });
             IntegrationMessage = functions.Count > 0
-                ? syncService.LastResultWasPersistentCache
+                ? sincronizar
+                    ? "Horarios sincronizados nuevamente desde ArtSpot."
+                    : syncService.LastResultWasPersistentCache
                     ? "Mostrando los últimos horarios disponibles. Actualizando ArtSpot en segundo plano."
                     : "Horarios sincronizados desde ArtSpot."
                 : "No se registran funciones para este día.";

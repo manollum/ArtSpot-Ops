@@ -202,6 +202,16 @@
   margin-top: 28px;
 }
 
+.observations-history {
+  margin-top: 38px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+}
+
+.observation-entry--historical time {
+  font-weight: 700;
+}
+
 .observation-entry {
   padding: 16px;
   margin-bottom: 10px;

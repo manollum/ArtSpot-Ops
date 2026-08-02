@@ -124,6 +124,7 @@ public sealed class ObservacionDiaria
 {
     public long Id { get; set; }
     public DateOnly Fecha { get; set; }
+    public long? AutorUsuarioId { get; set; }
 
     [MaxLength(120)]
     public string NombreEncargado { get; set; } = string.Empty;

@@ -16,7 +16,20 @@
         </div>
     </div>
 
+    <label class="time-zone-selector observations-zone-selector" for="observationsTimeZone">
+        <span>País / zona horaria</span>
+        <select id="observationsTimeZone" data-current-zone="@Model.ZoneKey">
+            <option value="argentina">Argentina</option>
+            <option value="chile">Chile</option>
+            <option value="costa-rica">Costa Rica</option>
+            <option value="uruguay">Uruguay</option>
+            <option value="taiwan">Taiwán</option>
+            <option value="turquia">Turquía</option>
+        </select>
+    </label>
+
     <form method="get" class="card observation-date-form">
+        <input type="hidden" name="zona" value="@Model.ZoneKey" />
         <label class="field">
             <span>Fecha del registro</span>
             <input id="observationsDate"
@@ -38,6 +51,7 @@
         <div asp-validation-summary="ModelOnly" class="validation-message"></div>
         <input asp-for="Input.Id" type="hidden" />
         <input asp-for="Input.Fecha" type="hidden" />
+        <input asp-for="Input.Zona" type="hidden" />
         <p class="observation-author">Se registrará como <strong>@User.Identity?.Name</strong></p>
         <label class="field">
             <span>Observación</span>
@@ -51,6 +65,7 @@
         {
             <a asp-page="/Observaciones"
                asp-route-fecha="@Model.SelectedDate.ToString("yyyy-MM-dd")"
+               asp-route-zona="@Model.ZoneKey"
                class="secondary-button observation-cancel">Cancelar edición</a>
         }
     </form>
@@ -87,21 +102,76 @@
                 <article class="card observation-entry">
                     <div>
                         <strong>@entry.NombreEncargado</strong>
-                        <time>@entry.CreadaAt.ToOffset(TimeSpan.FromHours(-3)).ToString("HH:mm")</time>
+                        <time>@Model.FormatEntryDateTime(entry)</time>
                     </div>
                     <p>@entry.Texto</p>
+                    @if (Model.CanModify(entry))
+                    {
                     <div class="observation-actions">
                         <a asp-page="/Observaciones"
                            asp-route-fecha="@Model.SelectedDate.ToString("yyyy-MM-dd")"
+                           asp-route-zona="@Model.ZoneKey"
                            asp-route-editId="@entry.Id">Editar</a>
                         <form method="post"
                               asp-page-handler="Eliminar"
                               onsubmit="return confirm('¿Eliminar esta observación?');">
                             <input type="hidden" name="id" value="@entry.Id" />
                             <input type="hidden" name="fecha" value="@Model.SelectedDate.ToString("yyyy-MM-dd")" />
+                            <input type="hidden" name="zona" value="@Model.ZoneKey" />
                             <button type="submit">Eliminar</button>
                         </form>
                     </div>
+                    }
+                </article>
+            }
+        }
+    </div>
+
+    <div class="observations-log observations-history">
+        <div class="section-heading">
+            <div>
+                <span class="step-number">@Model.HistoricalEntries.Count</span>
+                <div>
+                    <h2>Historial de observaciones</h2>
+                    <p>Registros de otras fechas</p>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.HistoricalEntries.Count == 0)
+        {
+            <div class="card empty-state">
+                <h3>Sin observaciones anteriores</h3>
+                <p>No hay registros correspondientes a otras fechas.</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var entry in Model.HistoricalEntries)
+            {
+                <article class="card observation-entry observation-entry--historical">
+                    <div>
+                        <strong>@entry.NombreEncargado</strong>
+                        <time>@Model.FormatEntryDateTime(entry)</time>
+                    </div>
+                    <p>@entry.Texto</p>
+                    @if (Model.CanModify(entry))
+                    {
+                    <div class="observation-actions">
+                        <a asp-page="/Observaciones"
+                           asp-route-fecha="@entry.Fecha.ToString("yyyy-MM-dd")"
+                           asp-route-zona="@Model.ZoneKey"
+                           asp-route-editId="@entry.Id">Editar</a>
+                        <form method="post"
+                              asp-page-handler="Eliminar"
+                              onsubmit="return confirm('¿Eliminar esta observación?');">
+                            <input type="hidden" name="id" value="@entry.Id" />
+                            <input type="hidden" name="fecha" value="@entry.Fecha.ToString("yyyy-MM-dd")" />
+                            <input type="hidden" name="zona" value="@Model.ZoneKey" />
+                            <button type="submit">Eliminar</button>
+                        </form>
+                    </div>
+                    }
                 </article>
             }
         }
@@ -111,6 +181,26 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
+        const observationsZoneSelect = document.getElementById("observationsTimeZone");
+        let savedObservationsZone = localStorage.getItem("artspot-time-zone") || "argentina";
+        if (![...observationsZoneSelect.options].some(option => option.value === savedObservationsZone)) {
+            savedObservationsZone = "argentina";
+        }
+        const serverObservationsZone = observationsZoneSelect.dataset.currentZone;
+        observationsZoneSelect.value = serverObservationsZone;
+        if (savedObservationsZone !== serverObservationsZone) {
+            const url = new URL(window.location.href);
+            url.searchParams.set("zona", savedObservationsZone);
+            window.location.replace(url.toString());
+        }
+        observationsZoneSelect.addEventListener("change", () => {
+            localStorage.setItem("artspot-time-zone", observationsZoneSelect.value);
+            const url = new URL(window.location.href);
+            url.searchParams.set("zona", observationsZoneSelect.value);
+            url.searchParams.delete("fecha");
+            url.searchParams.delete("editId");
+            window.location.assign(url.toString());
+        });
         document.getElementById("observationsDate").addEventListener("change", event => {
             if (event.target.value) event.target.form.requestSubmit();
         });

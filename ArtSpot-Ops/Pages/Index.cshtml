@@ -19,6 +19,7 @@
         <form method="get" class="date-selector">
             <label for="selectedDate">Fecha</label>
             <input id="selectedDate" name="fecha" type="date" min="@Model.Today.ToString("yyyy-MM-dd")" value="@Model.SelectedDate.ToString("yyyy-MM-dd")" />
+            <button type="submit" name="sincronizar" value="true" class="sync-button">↻ Sincronizar</button>
         </form>
     </div>
     <label id="functionSelectorField" class="function-selector">
@@ -30,6 +31,17 @@
     </label>
     <p id="noFunctionsMessage" class="no-functions-message is-hidden" role="status">No se registran funciones para este día.</p>
 </section>
+
+@if (Model.SyncRequested)
+{
+    <div class="sync-result @(Model.SyncSucceeded ? "sync-result--success" : "sync-result--error")" role="alert">
+        <span class="sync-result__icon">@(Model.SyncSucceeded ? "✓" : "!")</span>
+        <div>
+            <strong>@(Model.SyncSucceeded ? "Datos sincronizados correctamente" : "No se pudo sincronizar")</strong>
+            <p>@(Model.SyncSucceeded ? "La información fue actualizada desde ArtSpot." : "No se actualizaron los datos. Intentá nuevamente.")</p>
+        </div>
+    </div>
+}
 
 <section class="content-grid">
     <div>
@@ -60,7 +72,12 @@
             </div>
 
             <div id="schoolInfo" class="school-info is-hidden" aria-live="polite">
-                <div><span>Ticket</span><strong id="ticketValue">—</strong></div>
+                <div class="ticket-value-block">
+                    <span>Ticket</span>
+                    <strong id="ticketValue">—</strong>
+                    <button id="editTicketValue" type="button" class="edit-ticket-button is-hidden">Editar valor</button>
+                    <small id="manualTicketNote" class="manual-ticket-note is-hidden">valor corregido manualmente</small>
+                </div>
                 <div class="payment-info">
                     <span>Forma de pago <small>detectada automáticamente · podés modificarla</small></span>
                     <div class="payment-options">

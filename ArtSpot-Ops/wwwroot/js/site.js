@@ -167,6 +167,9 @@
     const unexpected = document.getElementById("unexpectedField");
     const submitSchoolButton = form.querySelector("button[type=submit]");
     const confirmedWarning = document.getElementById("alreadyConfirmedWarning");
+    const editTicketButton = document.getElementById("editTicketValue");
+    const manualTicketNote = document.getElementById("manualTicketNote");
+    let manualTicket = null;
 
     if (Object.keys(functions).length === 0) {
       document.getElementById("functionSelectorField")?.classList.add("is-hidden");
@@ -218,6 +221,7 @@
     };
     const currentSchool = () => currentFunction().schools.find(s => s.id === schoolSelect.value);
     const currentTicket = () => {
+      if (manualTicket !== null) return manualTicket;
       const school = currentSchool();
       if (school?.ticket != null) return Number(school.ticket);
       if (schoolSelect.value === "unexpected" && currentFunction().variablePrices) return Number(customTicket.value) || 0;
@@ -241,6 +245,7 @@
       schoolSelect.value = "";
       custom.value = "";
       customTicket.value = "";
+      manualTicket = null;
       actual.value = "";
       expected.value = "0";
       document.getElementById("paysCash").checked = false;
@@ -257,11 +262,17 @@
       document.getElementById("chargePreview").textContent = money(0);
       confirmedWarning.classList.add("is-hidden");
       confirmedWarning.textContent = "";
+      editTicketButton.classList.add("is-hidden");
+      manualTicketNote.classList.add("is-hidden");
       submitSchoolButton.disabled = false;
       submitSchoolButton.innerHTML = "<span>＋</span> Guardar colegio";
     };
     const updatePreview = () => {
       document.getElementById("chargePreview").textContent = money((Number(actual.value) || 0) * currentTicket());
+    };
+    const updateTicketDisplay = () => {
+      document.getElementById("ticketValue").textContent = currentTicket() > 0 ? money(currentTicket()) : "Ingresar valor";
+      manualTicketNote.classList.toggle("is-hidden", manualTicket === null);
     };
     const render = () => {
       const list = document.getElementById("recordsList");
@@ -289,9 +300,12 @@
       await loadDailyCash();
     });
     schoolSelect.addEventListener("change", () => {
+      manualTicket = null;
       const school = currentSchool();
       const isUnexpected = schoolSelect.value === "unexpected";
       const isAlreadyConfirmed = Boolean(school?.confirmed);
+      editTicketButton.classList.toggle("is-hidden", !school);
+      manualTicketNote.classList.add("is-hidden");
       submitSchoolButton.disabled = isAlreadyConfirmed;
       confirmedWarning.classList.toggle("is-hidden", !isAlreadyConfirmed);
       confirmedWarning.textContent = isAlreadyConfirmed
@@ -322,11 +336,29 @@
         document.getElementById("theaterInformationText").value = "";
         document.getElementById("theaterInformationField").classList.add("is-hidden");
       }
-      document.getElementById("ticketValue").textContent = currentTicket() > 0 ? money(currentTicket()) : "Ingresar valor";
+      updateTicketDisplay();
+      updatePreview();
+    });
+    editTicketButton.addEventListener("click", () => {
+      const school = currentSchool();
+      if (!school) return;
+      const entered = prompt(`Ingresá el valor correcto del ticket para ${school.name}:`, String(currentTicket() || ""));
+      if (entered === null) return;
+      const normalized = entered.includes(",")
+        ? entered.replace(/\./g, "").replace(",", ".")
+        : entered;
+      const correctedValue = Number(normalized);
+      if (!Number.isFinite(correctedValue) || correctedValue <= 0) {
+        return toast("Ingresá un valor de ticket válido");
+      }
+      manualTicket = correctedValue;
+      updateTicketDisplay();
+      updatePreview();
+      toast("Valor del ticket corregido");
     });
     actual.addEventListener("input", updatePreview);
     customTicket.addEventListener("input", () => {
-      document.getElementById("ticketValue").textContent = currentTicket() > 0 ? money(currentTicket()) : "Ingresar valor";
+      updateTicketDisplay();
       updatePreview();
     });
     form.addEventListener("submit", event => {
@@ -380,7 +412,13 @@
         const r = records.find(item => item.id === Number(edit));
         editingId = r.id; schoolSelect.value = r.schoolId;
         schoolSelect.dispatchEvent(new Event("change"));
-        if (r.schoolId === "unexpected") { custom.value = r.name; customTicket.value = r.ticket; }
+        if (r.schoolId === "unexpected") {
+          custom.value = r.name;
+          customTicket.value = r.ticket;
+        } else {
+          manualTicket = Number(r.ticket);
+          updateTicketDisplay();
+        }
         actual.value = r.students; expected.value = r.expected; updatePreview();
         document.getElementById("paysCash").checked = r.cash;
         document.getElementById("paysTransfer").checked = r.transfer;
@@ -508,7 +546,10 @@
     const timeZones = {
       argentina: { label: "Argentina", iana: "America/Argentina/Buenos_Aires" },
       chile: { label: "Chile", iana: "America/Santiago" },
-      "costa-rica": { label: "Costa Rica", iana: "America/Costa_Rica" }
+      "costa-rica": { label: "Costa Rica", iana: "America/Costa_Rica" },
+      uruguay: { label: "Uruguay", iana: "America/Montevideo" },
+      taiwan: { label: "Taiwán", iana: "Asia/Taipei" },
+      turquia: { label: "Turquía", iana: "Europe/Istanbul" }
     };
     const timeZoneSelect = document.getElementById("timeZoneSelect");
     let selectedTimeZoneKey = localStorage.getItem("artspot-time-zone") || "argentina";

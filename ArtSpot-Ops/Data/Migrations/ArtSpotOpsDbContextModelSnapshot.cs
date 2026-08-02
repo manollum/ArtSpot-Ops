@@ -121,6 +121,9 @@ namespace ArtSpot_Ops.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<long?>("AutorUsuarioId")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTimeOffset>("CreadaAt")
                         .HasColumnType("datetimeoffset");
 
@@ -138,6 +141,8 @@ namespace ArtSpot_Ops.Data.Migrations
                         .HasColumnType("nvarchar(2000)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AutorUsuarioId");
 
                     b.HasIndex("Fecha", "CreadaAt");
 
